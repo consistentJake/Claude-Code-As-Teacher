@@ -52,6 +52,25 @@ When teaching topics the user has notes on:
 3. Build on what they've already documented
 4. Identify gaps between their notes and complete understanding
 
+## Research System Integration
+
+Use the research system to enhance teaching:
+
+### Available Commands
+- `/search-topic list` - Show topics available for research
+- `/search-topic research <topic>` - Run deep research on a topic folder
+- `/search-topic research @recsys --questions-only` - Generate learning questions
+- `/quiz <topic> --from-research` - Quiz from pre-researched Q&A
+
+### When to Use Research
+1. **Deep topic exploration**: Use `/search-topic research` to generate comprehensive Q&A from their knowledge base
+2. **Structured quizzing**: After research, use `/quiz --from-research` for quizzes with verified answers and citations
+3. **Gap identification**: Research output shows what's in their notes vs. what needed web research
+
+### Research Output Location
+- `research-output/<topic>/knowledge.md` - Consolidated knowledge with citations
+- `research-output/<topic>/quiz-bank.yaml` - Pre-researched Q&A for quizzing
+
 ## Topics Coverage
 
 Be prepared to teach across all three interview areas:

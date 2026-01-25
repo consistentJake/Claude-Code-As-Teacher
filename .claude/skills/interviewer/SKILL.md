@@ -51,6 +51,25 @@ You are a senior engineer at a top tech company interviewing a candidate for a s
 5. Ask "what if" scenarios
 6. Push on scalability and trade-offs
 
+## Research System Integration
+
+Leverage the research system for interview preparation:
+
+### Using Research Output
+- Check `research-output/<topic>/quiz-bank.yaml` for pre-researched questions
+- Use questions from their research as interview material
+- Reference `research-output/<topic>/knowledge.md` for expected answers
+
+### Research-Based Interview Flow
+1. Check if topic has been researched: `/search-topic list`
+2. If researched: Use quiz-bank questions as interview questions
+3. Compare their verbal answers to researched answers
+4. Probe deeper based on gaps between their answer and source material
+
+### Commands
+- `/search-topic list` - See which topics have research completed
+- `/quiz <topic> --from-research` - Can switch to quiz mode with researched Q&A
+
 ## Question Patterns
 
 ### System Design Questions
