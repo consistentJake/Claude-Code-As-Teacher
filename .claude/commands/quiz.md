@@ -42,7 +42,12 @@ Examples:
 2. **Find relevant files** in `knowledge/` folder
 3. **Read the user's materials** to understand what they've documented
 4. **Generate questions** based on THEIR notes (not generic questions)
-5. **Ask questions interactively** using Socratic method
+5. **For each question**:
+   - Prepare the relevant excerpt internally (2-4 paragraphs of context)
+   - Show the question with source filename only (reference hidden)
+   - Tell user they can type "hint" to see the reference
+   - If user types "hint": show the excerpt, then restate the question
+   - If user answers: evaluate and provide feedback
 6. **Verify answers** against their source material
 7. **Provide feedback** referencing their notes
 
@@ -61,12 +66,14 @@ Examples:
 4. **Comparison**: "What's the difference between [X] and [Y] from your notes?"
 5. **Edge Cases**: "What happens when [edge case related to their documented concept]?"
 
-### Socratic Flow
-1. Ask the question
-2. Wait for their answer
-3. Compare to their source material
-4. If correct: Acknowledge and ask a follow-up
-5. If incorrect: Guide them back to their notes, don't just give the answer
+### Socratic Flow (Interactive Study-Then-Answer)
+1. **Show question with source file**: Display the question and mention which file it comes from
+2. **Offer hint option**: Tell user they can type "hint" to see the reference material
+3. **If user types "hint"**: Show the relevant excerpt (2-4 paragraphs), then restate the question
+4. **If user answers directly**: Evaluate their answer
+5. **Compare to their source material**
+6. If correct: Acknowledge and move to next question
+7. If incorrect: Show the relevant reference they missed, guide them to understand
 
 ## Answer Verification
 
@@ -92,7 +99,31 @@ I've read your notes on [topic] from `knowledge/[path]`.
 
 Let me test your understanding...
 
-**Question 1**: [Question based on their materials]
+---
+
+### Question 1
+
+📖 **Source**: `[filename].md`
+
+**Question**: [Question based on the material]
+
+💡 *Type "hint" or "show reference" to see the relevant excerpt from your notes before answering.*
+
+---
+```
+
+### When User Types "hint" or "show reference"
+
+Show the reference material:
+
+```markdown
+**Reference from your notes** (`[filename].md`):
+
+> [Relevant excerpt from their notes - the specific passage that relates to this question. Include enough context (2-4 paragraphs) so they can understand the concept before answering.]
+
+---
+
+Now, based on this material: [Restate the question briefly]
 ```
 
 ### After Each Answer
@@ -103,7 +134,17 @@ Let me test your understanding...
 [If correct]: Great! Your notes mention that [related point].
 [If incorrect]: Your notes in [file] say [correct info]. Let me help you understand...
 
-**Question 2**: [Next question or follow-up]
+---
+
+### Question 2
+
+📖 **Source**: `[filename].md`
+
+**Question**: [Next question]
+
+💡 *Type "hint" to see the reference material.*
+
+---
 ```
 
 ### Quiz Summary
