@@ -7,17 +7,34 @@ allowed-tools: Read, Grep, Glob, Write
 
 Quiz the user based on their own knowledge base materials.
 
+## Configuration
+
+**Read settings from**: `config/quiz-config.yaml`
+
+Settings include:
+- `quiz.questions.default` - Number of questions (default: 5)
+- `quiz.question_types` - Which question types to enable
+- `quiz.difficulty` - Distribution of easy/medium/hard
+- `quiz.feedback_level` - minimal, normal, or detailed
+- `aliases` - Shortcuts like `@recsys` → `system-design/recommendation-system`
+
 ## Usage
 
 ```
-/quiz <topic-path>
+/quiz                              # Show help and available topics
+/quiz list                         # List all topics with file counts
+/quiz <topic-path> [num-questions] # Start a quiz
 ```
 
 Examples:
-- `/quiz system-design/caching`
-- `/quiz algorithms/dynamic-programming`
-- `/quiz behavioral`
-- `/quiz projects/project-1`
+- `/quiz` - Show available topics
+- `/quiz list` - List all topics and subtopics with material counts
+- `/quiz system-design` - Quiz on ALL system design materials
+- `/quiz system-design/caching` - Quiz on caching only
+- `/quiz system-design/caching 10` - 10 questions on caching
+- `/quiz @recsys` - Use alias for recommendation-system
+- `/quiz @llm 7` - 7 questions on LLM materials
+- `/quiz ml/llm-from-scratch`
 
 ## Workflow
 
@@ -108,22 +125,64 @@ Let me test your understanding...
 ## File Discovery
 
 1. Parse topic from `$ARGUMENTS`
-2. Map to knowledge folder:
+2. **Check for alias**: If topic starts with `@`, look up in `config/quiz-config.yaml` aliases
+3. Map to knowledge folder:
    - `system-design/*` → `knowledge/system-design/`
    - `algorithms/*` → `knowledge/algorithms/`
+   - `ml/*` → `knowledge/ml/`
    - `behavioral` → `knowledge/behavioral/`
    - `projects/*` → `knowledge/projects/`
-3. Use Glob to find matching files
-4. Read all relevant files before starting
+4. Use Glob to find matching files
+5. Read all relevant files before starting
 
 ## Instructions
 
-1. Parse topic from arguments
-2. Glob for files: `knowledge/{topic}/**/*.md`
-3. Read all matching files
-4. Generate 3-5 questions from the content
-5. Ask questions one at a time
-6. Wait for answers (don't answer for them)
-7. Provide feedback referencing their notes
-8. Summarize performance at the end
-9. Offer to note gaps in session log
+### If no arguments OR argument is "list":
+
+1. **Scan knowledge folder**: Glob `knowledge/**/*.md` to find all materials
+2. **Build topic tree**: Group files by folder structure
+3. **Count materials**: Count `.md` files per topic (exclude README.md from counts)
+4. **Read config**: Load aliases from `config/quiz-config.yaml`
+5. **Display formatted list**:
+
+```markdown
+## Available Quiz Topics
+
+### Categories
+| Topic | Subtopics | Materials | Alias |
+|-------|-----------|-----------|-------|
+| system-design | 2 | 5 files | - |
+| └─ recommendation-system | - | 3 files | @recsys |
+| └─ caching | - | 2 files | @cache |
+| algorithms | 3 | 8 files | - |
+| ml | 1 | 4 files | - |
+| └─ llm-from-scratch | - | 4 files | @llm |
+| behavioral | 0 | 2 files | - |
+| books | 0 | 1 file | - |
+
+### Quick Aliases
+- `@recsys` → system-design/recommendation-system
+- `@llm` → ml/llm-from-scratch
+
+### Usage
+`/quiz <topic>` or `/quiz <topic> <num-questions>`
+```
+
+6. **If a topic has 0 materials**: Show "(empty - add materials to quiz)"
+
+### If topic argument provided:
+
+1. **Read config**: Load `config/quiz-config.yaml` for settings
+2. **Parse arguments**: Extract topic and optional question count from `$ARGUMENTS`
+3. **Resolve alias**: If topic starts with `@`, expand using config aliases
+4. **Glob for files**: `knowledge/{topic}/**/*.md` (exclude README.md)
+5. **Check for materials**: If no `.md` files found (or only README), tell user:
+   - "No materials found in `knowledge/{topic}/`. Add your notes or transcripts first."
+   - Show what files would be expected
+6. **Read all matching files**
+7. **Generate questions**: Use count from args, or `quiz.questions.default` from config
+8. **Apply difficulty distribution**: Follow `quiz.difficulty` percentages
+9. **Ask questions one at a time** - wait for answers
+10. **Provide feedback**: Reference their notes, verbosity per `quiz.feedback_level`
+11. **Summarize performance** at the end
+12. **Log gaps**: If `quiz.auto_log_gaps` is true, offer to note gaps in session log

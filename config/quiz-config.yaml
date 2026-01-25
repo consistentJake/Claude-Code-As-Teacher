@@ -1,0 +1,43 @@
+# Quiz Configuration
+# Customize how /quiz command behaves
+
+quiz:
+  # Number of questions per session
+  questions:
+    default: 5
+    min: 3
+    max: 15
+
+  # Question types to include (set false to disable)
+  question_types:
+    recall: true          # "According to your notes, what are...?"
+    understanding: true   # "Can you explain why [concept] matters?"
+    application: true     # "How would you apply [pattern] to...?"
+    comparison: true      # "What's the difference between X and Y?"
+    edge_cases: true      # "What happens when [edge case]?"
+
+  # Difficulty distribution (should sum to 100)
+  difficulty:
+    easy: 30      # Direct recall from notes
+    medium: 50    # Understanding and application
+    hard: 20      # Edge cases, trade-offs, deeper analysis
+
+  # Feedback verbosity: minimal, normal, detailed
+  feedback_level: normal
+
+  # Show source file references in feedback
+  show_sources: true
+
+  # Auto-log gaps to session notes
+  auto_log_gaps: true
+
+# Topic aliases for quick access
+# Usage: /quiz @caching instead of /quiz system-design/caching
+aliases:
+  "@recsys": "system-design/recommendation-system"
+  "@llm": "ml/llm-from-scratch"
+  "@cache": "system-design/caching"
+  "@db": "system-design/databases"
+  "@dp": "algorithms/dynamic-programming"
+  "@graphs": "algorithms/graphs"
+  "@trees": "algorithms/trees"
