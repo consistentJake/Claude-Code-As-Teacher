@@ -31,6 +31,29 @@ quiz:
   # Auto-log gaps to session notes
   auto_log_gaps: true
 
+# Research-based quiz settings (for --from-research flag)
+research_quiz:
+  # Where to look for quiz-bank.yaml files
+  research_output_dir: "research-output"
+
+  # Show source citations after each answer
+  show_citations: true
+
+  # Show excerpt from source in feedback
+  show_excerpts: true
+
+  # Distinguish questions from user docs vs web research
+  show_source_type: true
+
+  # Shuffle questions or maintain order from quiz-bank.yaml
+  shuffle_questions: true
+
+  # Assessment strictness: lenient, normal, strict
+  # lenient: partial matches count as correct
+  # normal: key concepts must match
+  # strict: close to exact match required
+  assessment_level: normal
+
 # Topic aliases for quick access
 # Usage: /quiz @caching instead of /quiz system-design/caching
 aliases:

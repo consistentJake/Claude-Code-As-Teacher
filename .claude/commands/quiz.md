@@ -21,9 +21,11 @@ Settings include:
 ## Usage
 
 ```
-/quiz                              # Show help and available topics
-/quiz list                         # List all topics with file counts
-/quiz <topic-path> [num-questions] # Start a quiz
+/quiz                                    # Show help and available topics
+/quiz list                               # List all topics with file counts and research status
+/quiz <topic-path> [num-questions]       # Start a quiz from source materials
+/quiz <topic-path> --from-research       # Quiz from researched quiz-bank.yaml
+/quiz <topic-path> --from-research 10    # 10 questions from research
 ```
 
 Examples:
@@ -33,10 +35,13 @@ Examples:
 - `/quiz system-design/caching` - Quiz on caching only
 - `/quiz system-design/caching 10` - 10 questions on caching
 - `/quiz @recsys` - Use alias for recommendation-system
+- `/quiz @recsys --from-research` - Quiz from researched Q&A
 - `/quiz @llm 7` - 7 questions on LLM materials
 - `/quiz ml/llm-from-scratch`
 
 ## Workflow
+
+### Standard Quiz (from source materials)
 
 1. **Parse the topic** from the argument
 2. **Find relevant files** in `knowledge/` folder
@@ -50,6 +55,25 @@ Examples:
    - If user answers: evaluate and provide feedback
 6. **Verify answers** against their source material
 7. **Provide feedback** referencing their notes
+
+### Research-Based Quiz (`--from-research`)
+
+When `--from-research` flag is present:
+
+1. **Parse the topic** from the argument
+2. **Resolve alias** if topic starts with `@`
+3. **Load quiz-bank.yaml** from `research-output/<topic>/quiz-bank.yaml`
+4. **If quiz-bank.yaml doesn't exist**:
+   - Tell user: "No research found for this topic. Run `/search-topic research <topic>` first."
+   - Show how to run research
+5. **Select questions** based on count (default from config, or specified number)
+6. **For each question**:
+   - Show the pre-researched question
+   - User answers
+   - Show the **researched answer** with source citation
+   - Compare user's answer to researched answer
+   - Provide feedback on accuracy and completeness
+7. **Summarize performance** at the end
 
 ## Question Generation Rules
 
@@ -163,6 +187,83 @@ Now, based on this material: [Restate the question briefly]
 **Recommendation**: [Suggested action]
 ```
 
+---
+
+## Research-Based Quiz Output Format (`--from-research`)
+
+### Starting a Research Quiz
+
+```markdown
+## Quiz: [Topic] (from Research)
+
+Loaded **[N] researched questions** from `research-output/[topic]/quiz-bank.yaml`
+
+Research completed: [date]
+Sources: [X] from your notes, [Y] from web research
+
+---
+
+### Question 1 of [N]
+
+**Difficulty**: [easy/medium/hard]
+
+**Question**: [Pre-researched question]
+
+---
+```
+
+### After User Answers
+
+```markdown
+**Your Answer**: [User's response]
+
+**Researched Answer**:
+> [The pre-researched answer from quiz-bank.yaml]
+
+**Source**:
+- [If from user document]: `[filename].md`, Section: [section]
+  > "[Excerpt from their notes]"
+- [If from web]: [Source Title](URL) (fetched: [date])
+  > "[Key excerpt]"
+
+**Assessment**: [Correct/Partially correct/Needs review]
+- [Specific feedback comparing their answer to the researched answer]
+
+---
+
+### Question 2 of [N]
+
+**Difficulty**: [easy/medium/hard]
+
+**Question**: [Next question]
+
+---
+```
+
+### Research Quiz Summary
+
+```markdown
+## Research Quiz Complete
+
+**Results**: [X/Y] questions answered correctly
+
+**Question Breakdown**:
+- From your notes: [A/B] correct
+- From web research: [C/D] correct
+
+**Strong Areas**:
+- [Topic they knew well]
+
+**Review Needed**:
+- [Topic to revisit] — See: `research-output/[topic]/knowledge.md`
+
+**Next Steps**:
+- Review the consolidated knowledge at `research-output/[topic]/knowledge.md`
+- Re-run `/quiz [topic] --from-research` to reinforce
+```
+
+---
+
 ## File Discovery
 
 1. Parse topic from `$ARGUMENTS`
@@ -184,38 +285,57 @@ Now, based on this material: [Restate the question briefly]
 2. **Build topic tree**: Group files by folder structure
 3. **Count materials**: Count `.md` files per topic (exclude README.md from counts)
 4. **Read config**: Load aliases from `config/quiz-config.yaml`
-5. **Display formatted list**:
+5. **Check research status**: Look for `research-output/<topic>/quiz-bank.yaml`
+6. **Display formatted list**:
 
 ```markdown
 ## Available Quiz Topics
 
 ### Categories
-| Topic | Subtopics | Materials | Alias |
-|-------|-----------|-----------|-------|
-| system-design | 2 | 5 files | - |
-| └─ recommendation-system | - | 3 files | @recsys |
-| └─ caching | - | 2 files | @cache |
-| algorithms | 3 | 8 files | - |
-| ml | 1 | 4 files | - |
-| └─ llm-from-scratch | - | 4 files | @llm |
-| behavioral | 0 | 2 files | - |
-| books | 0 | 1 file | - |
+| Topic | Subtopics | Materials | Research | Alias |
+|-------|-----------|-----------|----------|-------|
+| system-design | 2 | 5 files | - | - |
+| └─ recommendation-system | - | 3 files | 205 Q | @recsys |
+| └─ caching | - | 2 files | - | @cache |
+| algorithms | 3 | 8 files | - | - |
+| ml | 1 | 4 files | - | - |
+| └─ llm-from-scratch | - | 4 files | 45 Q | @llm |
+| behavioral | 0 | 2 files | - | - |
+| books | 0 | 1 file | - | - |
 
 ### Quick Aliases
-- `@recsys` → system-design/recommendation-system
-- `@llm` → ml/llm-from-scratch
+- `@recsys` → system-design/recommendation-system (205 researched questions)
+- `@llm` → ml/llm-from-scratch (45 researched questions)
 
 ### Usage
-`/quiz <topic>` or `/quiz <topic> <num-questions>`
+`/quiz <topic>` - Quiz from source materials
+`/quiz <topic> --from-research` - Quiz from researched Q&A
 ```
 
-6. **If a topic has 0 materials**: Show "(empty - add materials to quiz)"
+7. **If a topic has 0 materials**: Show "(empty - add materials to quiz)"
 
 ### If topic argument provided:
 
 1. **Read config**: Load `config/quiz-config.yaml` for settings
-2. **Parse arguments**: Extract topic and optional question count from `$ARGUMENTS`
+2. **Parse arguments**: Extract topic, optional question count, and `--from-research` flag from `$ARGUMENTS`
 3. **Resolve alias**: If topic starts with `@`, expand using config aliases
+
+**If `--from-research` flag is present:**
+
+4. **Check for quiz-bank.yaml**: Look for `research-output/{topic}/quiz-bank.yaml`
+5. **If not found**: Tell user to run `/search-topic research {topic}` first
+6. **Load quiz-bank.yaml**: Read pre-researched questions and answers
+7. **Select questions**: Randomly select based on count (default or specified)
+8. **Apply difficulty distribution**: Follow config percentages
+9. **For each question**:
+   - Show question with difficulty level
+   - Wait for user answer
+   - Show researched answer with source citation
+   - Compare and provide assessment
+10. **Summarize performance**: Include breakdown by source type
+
+**If standard quiz (no `--from-research`):**
+
 4. **Glob for files**: `knowledge/{topic}/**/*.md` (exclude README.md)
 5. **Check for materials**: If no `.md` files found (or only README), tell user:
    - "No materials found in `knowledge/{topic}/`. Add your notes or transcripts first."

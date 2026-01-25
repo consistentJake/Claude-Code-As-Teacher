@@ -1,0 +1,73 @@
+# Research Configuration
+# Settings for /search-topic research command
+
+research:
+  # Output directory for research results
+  output_dir: "research-output"
+
+  # Question generation settings
+  question_generation:
+    # Question types with templates
+    types:
+      understanding: "What is {concept} and how does it work?"
+      mechanism: "How does {concept} work step by step?"
+      trade_offs: "What are the pros/cons of {concept}?"
+      comparison: "How does {concept} compare to {alternative}?"
+      application: "When should you use {concept}?"
+      real_world: "How do companies like Netflix/Meta use {concept}?"
+      edge_cases: "What are the limitations of {concept}?"
+
+    # Number of questions to generate per document
+    questions_per_document: 5
+
+    # Minimum excerpt length (characters) to generate questions
+    min_content_length: 200
+
+  # Web research settings
+  web_research:
+    enabled: true
+    max_queries_per_session: 10
+
+    # Preferred authoritative sources
+    preferred_sources:
+      - "engineering.fb.com"
+      - "netflixtechblog.com"
+      - "eng.uber.com"
+      - "aws.amazon.com/blogs"
+      - "cloud.google.com/blog"
+      - "engineering.linkedin.com"
+      - "blog.twitter.com/engineering"
+
+    # Cache web results for this many days
+    cache_duration_days: 7
+
+    # Prioritize user's source documents over web
+    source_first: true
+
+  # Quiz generation from research
+  quiz_from_research:
+    # Include answers in quiz-bank.yaml
+    include_answers: true
+
+    # Include source citations
+    include_citations: true
+
+    # Difficulty distribution (should sum to 100)
+    difficulty_distribution:
+      easy: 30      # Direct recall
+      medium: 50    # Understanding and application
+      hard: 20      # Edge cases, comparisons
+
+  # Progress tracking
+  progress:
+    # Save intermediate state for resuming
+    save_checkpoints: true
+    checkpoint_interval: 10  # Save every N questions
+
+# Topic aliases (shared with quiz)
+# These override quiz-config.yaml aliases if defined
+aliases:
+  "@recsys": "system-design/recommendation-system"
+  "@llm": "ml/llm-from-scratch"
+  "@cache": "system-design/caching"
+  "@db": "system-design/databases"
