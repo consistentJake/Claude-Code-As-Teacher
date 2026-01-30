@@ -5,6 +5,21 @@ research:
   # Output directory for research results
   output_dir: "research-output"
 
+  # Session management - each research run creates a timestamped session
+  sessions:
+    # Naming format for session folders (uses strftime format)
+    # %Y-%m-%d_%H-%M-%S → 2026-01-25_10-30-00
+    naming_format: "%Y-%m-%d_%H-%M-%S"
+
+    # Keep a latest.yaml pointer to the most recent session
+    track_latest: true
+
+    # Maximum sessions to keep per topic (0 = unlimited)
+    max_sessions_per_topic: 0
+
+    # Allow naming sessions manually with --name flag
+    allow_custom_names: true
+
   # Question generation settings
   question_generation:
     # Question types with templates

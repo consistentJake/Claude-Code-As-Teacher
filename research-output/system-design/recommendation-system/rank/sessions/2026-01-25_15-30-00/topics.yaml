@@ -1,0 +1,24 @@
+topic: recommendation-system/rank
+path: knowledge/system-design/recommendation-system/rank
+session: "2026-01-25_15-30-00"
+scanned: "2026-01-25T15:30:00Z"
+documents:
+  - file: shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md
+    size_bytes: 8521
+    sections: ["MMoE模型介绍", "门控机制和加权平均", "极化现象问题", "Dropout解决极化", "参考文献和实践经验"]
+  - file: shusenwang__排序03预估分数融合_subtitles_finalsummary.md
+    size_bytes: 1523
+    sections: ["分数融合方法概述"]
+  - file: shusenwang__排序04视频播放建模_subtitles_finalsummary.md
+    size_bytes: 11234
+    sections: ["课程引入与指标重要性", "播放时长建模方法", "神经网络架构", "数学变换", "训练与推理", "完播率建模"]
+  - file: shusenwang__排序05排序模型的特征_subtitles_finalsummary.md
+    size_bytes: 28456
+    sections: ["用户画像特征", "物品画像特征", "统计特征", "场景特征", "特征处理", "系统架构"]
+  - file: shusenwang__排序06粗排模型_subtitles_finalsummary.md
+    size_bytes: 15234
+    sections: ["粗排与精排区别", "前期融合vs后期融合", "三塔模型架构", "线上推理优化"]
+  - file: ranking-fundamentals-overview.md
+    size_bytes: 3245
+    sections: ["Core Concepts", "Interview Context", "Key Points", "Trade-offs", "Evaluation Metrics"]
+total_documents: 6

@@ -24,8 +24,9 @@ Settings include:
 /quiz                                    # Show help and available topics
 /quiz list                               # List all topics with file counts and research status
 /quiz <topic-path> [num-questions]       # Start a quiz from source materials
-/quiz <topic-path> --from-research       # Quiz from researched quiz-bank.yaml
-/quiz <topic-path> --from-research 10    # 10 questions from research
+/quiz <topic-path> --from-research       # Quiz from latest research session
+/quiz <topic-path> --from-research 10    # 10 questions from latest session
+/quiz <topic-path> --from-research --session <name>  # Quiz from specific session
 ```
 
 Examples:
@@ -35,7 +36,8 @@ Examples:
 - `/quiz system-design/caching` - Quiz on caching only
 - `/quiz system-design/caching 10` - 10 questions on caching
 - `/quiz @recsys` - Use alias for recommendation-system
-- `/quiz @recsys --from-research` - Quiz from researched Q&A
+- `/quiz @recsys --from-research` - Quiz from latest research session
+- `/quiz @recsys --from-research --session 2026-01-25_10-30-00` - Specific session
 - `/quiz @llm 7` - 7 questions on LLM materials
 - `/quiz ml/llm-from-scratch`
 
@@ -62,18 +64,23 @@ When `--from-research` flag is present:
 
 1. **Parse the topic** from the argument
 2. **Resolve alias** if topic starts with `@`
-3. **Load quiz-bank.yaml** from `research-output/<topic>/quiz-bank.yaml`
-4. **If quiz-bank.yaml doesn't exist**:
+3. **Determine session**:
+   - If `--session <name>` provided: use that session
+   - Otherwise: read `research-output/<topic>/latest.yaml` to get latest complete session
+4. **Load quiz-bank.yaml** from `research-output/<topic>/sessions/<session>/quiz-bank.yaml`
+5. **If quiz-bank.yaml doesn't exist**:
    - Tell user: "No research found for this topic. Run `/search-topic research <topic>` first."
-   - Show how to run research
-5. **Select questions** based on count (default from config, or specified number)
-6. **For each question**:
+   - If sessions exist but none complete: "Found in-progress sessions. Complete research first or specify session."
+   - Show available sessions with `/search-topic sessions <topic>`
+6. **Select questions** based on count (default from config, or specified number)
+7. **For each question**:
    - Show the pre-researched question
+   - Show which session the question is from
    - User answers
    - Show the **researched answer** with source citation
    - Compare user's answer to researched answer
    - Provide feedback on accuracy and completeness
-7. **Summarize performance** at the end
+8. **Summarize performance** at the end
 
 ## Question Generation Rules
 
@@ -196,10 +203,9 @@ Now, based on this material: [Restate the question briefly]
 ```markdown
 ## Quiz: [Topic] (from Research)
 
-Loaded **[N] researched questions** from `research-output/[topic]/quiz-bank.yaml`
-
-Research completed: [date]
-Sources: [X] from your notes, [Y] from web research
+**Session**: `[session-name]` (from `research-output/[topic]/sessions/[session-name]/`)
+**Research completed**: [date]
+**Questions available**: [N] ([X] from your notes, [Y] from web research)
 
 ---
 
@@ -322,17 +328,22 @@ Sources: [X] from your notes, [Y] from web research
 
 **If `--from-research` flag is present:**
 
-4. **Check for quiz-bank.yaml**: Look for `research-output/{topic}/quiz-bank.yaml`
-5. **If not found**: Tell user to run `/search-topic research {topic}` first
-6. **Load quiz-bank.yaml**: Read pre-researched questions and answers
-7. **Select questions**: Randomly select based on count (default or specified)
-8. **Apply difficulty distribution**: Follow config percentages
-9. **For each question**:
-   - Show question with difficulty level
-   - Wait for user answer
-   - Show researched answer with source citation
-   - Compare and provide assessment
-10. **Summarize performance**: Include breakdown by source type
+4. **Determine session**:
+   - If `--session <name>` provided: use that session path
+   - Otherwise: read `research-output/{topic}/latest.yaml` to get `latest_session`
+5. **Check for quiz-bank.yaml**: Look for `research-output/{topic}/sessions/{session}/quiz-bank.yaml`
+6. **If not found**:
+   - Tell user to run `/search-topic research {topic}` first
+   - Show available sessions with `/search-topic sessions {topic}`
+7. **Load quiz-bank.yaml**: Read pre-researched questions and answers
+8. **Select questions**: Randomly select based on count (default or specified)
+9. **Apply difficulty distribution**: Follow config percentages
+10. **For each question**:
+    - Show question with difficulty level and session name
+    - Wait for user answer
+    - Show researched answer with source citation
+    - Compare and provide assessment
+11. **Summarize performance**: Include breakdown by source type and session info
 
 **If standard quiz (no `--from-research`):**
 

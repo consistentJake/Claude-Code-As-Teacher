@@ -57,19 +57,24 @@ When teaching topics the user has notes on:
 Use the research system to enhance teaching:
 
 ### Available Commands
-- `/search-topic list` - Show topics available for research
-- `/search-topic research <topic>` - Run deep research on a topic folder
-- `/search-topic research @recsys --questions-only` - Generate learning questions
-- `/quiz <topic> --from-research` - Quiz from pre-researched Q&A
+- `/search-topic list` - Show topics available for research with session counts
+- `/search-topic sessions <topic>` - List all research sessions for a topic
+- `/search-topic research <topic>` - Run deep research (creates new session)
+- `/search-topic research @recsys --name "focus-v2"` - Named research session
+- `/search-topic research @recsys --questions-only` - Generate learning questions only
+- `/quiz <topic> --from-research` - Quiz from latest research session
+- `/quiz <topic> --from-research --session <name>` - Quiz from specific session
 
 ### When to Use Research
 1. **Deep topic exploration**: Use `/search-topic research` to generate comprehensive Q&A from their knowledge base
-2. **Structured quizzing**: After research, use `/quiz --from-research` for quizzes with verified answers and citations
-3. **Gap identification**: Research output shows what's in their notes vs. what needed web research
+2. **Multiple approaches**: Create different sessions for different focus areas (e.g., "basics", "advanced", "real-world")
+3. **Structured quizzing**: After research, use `/quiz --from-research` for quizzes with verified answers and citations
+4. **Gap identification**: Research output shows what's in their notes vs. what needed web research
 
-### Research Output Location
-- `research-output/<topic>/knowledge.md` - Consolidated knowledge with citations
-- `research-output/<topic>/quiz-bank.yaml` - Pre-researched Q&A for quizzing
+### Research Output Location (Session-Based)
+- `research-output/<topic>/latest.yaml` - Tracks all sessions, points to latest
+- `research-output/<topic>/sessions/<session>/knowledge.md` - Consolidated knowledge
+- `research-output/<topic>/sessions/<session>/quiz-bank.yaml` - Pre-researched Q&A
 
 ## Topics Coverage
 

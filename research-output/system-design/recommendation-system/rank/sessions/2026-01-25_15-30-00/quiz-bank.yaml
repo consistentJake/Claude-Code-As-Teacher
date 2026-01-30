@@ -1,0 +1,877 @@
+topic: recommendation-system/rank
+generated: "2026-01-25T15:30:00Z"
+total_questions: 30
+stats:
+  from_source_documents: 22
+  from_web_research: 8
+
+questions:
+  # MMoE Questions (q-001 to q-005)
+  - id: q-001
+    question: "What is MMoE (Multi-gate Mixture-of-Experts) and how does it improve multi-task ranking models?"
+    difficulty: medium
+    answer: |
+      MMoE is a multi-task learning architecture that improves upon simple shared-bottom models by:
+
+      1. Using multiple "expert" neural networks (typically 4-8) that process the same input but have independent parameters
+      2. Adding task-specific "gate" networks that produce softmax weights to combine expert outputs
+      3. Each task gets its own weighted combination of expert outputs, allowing different tasks to leverage different expert knowledge
+
+      Key improvement: Instead of all tasks sharing the same bottom representation, MMoE allows each task to adaptively weight different expert outputs based on what's most useful for that specific task.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md"
+        section: "MMoE模型介绍"
+        excerpt: "MMoE模型通过引入多个专家神经网络和门控机制,对不同目标任务提供不同的特征组合"
+
+  - id: q-002
+    question: "How does the gate mechanism in MMoE work to produce weighted combinations of expert outputs?"
+    difficulty: medium
+    answer: |
+      The gate mechanism works as follows:
+
+      1. Input features are fed into a gate neural network (one gate per task)
+      2. The gate network has a softmax activation function at the output
+      3. For N experts, softmax outputs N weights (p1, p2, ..., pN) where all weights > 0 and sum to 1
+      4. The weighted combination is: output = p1×x1 + p2×x2 + ... + pN×xN
+      5. Each task has its own gate, so with 10 tasks, you need 10 gate networks
+
+      The softmax ensures the weights form a valid probability distribution, allowing smooth interpolation between expert outputs.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md"
+        section: "门控机制和加权平均"
+        excerpt: "左边加权平均: p1×x1 + p2×x2 + p3×x3"
+
+  - id: q-003
+    question: "What is the polarization problem in MMoE and why does it cause the model to degrade?"
+    difficulty: medium
+    answer: |
+      Polarization occurs when softmax outputs become extreme:
+      - One weight approaches 1, all others approach 0
+      - Example: [0.98, 0.01, 0.01] instead of [0.4, 0.35, 0.25]
+
+      Why it's problematic:
+      1. Each task only uses one expert, defeating the purpose of mixture-of-experts
+      2. Some experts become "dead" - never used by any task
+      3. Model degrades to simple multi-task model without expert fusion
+      4. Loss of the model's ability to combine complementary expert knowledge
+
+      If left task uses expert 3 and right task uses expert 2, expert 1 is never trained and becomes useless.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md"
+        section: "极化现象问题"
+        excerpt: "极化的意思是softmax输出的向量中某个元素接近1,其余元素接近0"
+
+  - id: q-004
+    question: "How does dropout on softmax outputs solve the polarization problem in MMoE?"
+    difficulty: medium
+    answer: |
+      Solution: Apply 10% dropout to softmax outputs during training
+
+      How it works:
+      1. Each expert's weight has 10% probability of being masked (set to 0)
+      2. Forces the model to rely on multiple experts, not just one
+      3. If polarization occurs (one weight ≈ 1) and that weight gets masked, predictions become terrible
+      4. To maintain good predictions, the network learns to avoid polarization
+      5. Network distributes importance across experts to hedge against dropout
+
+      This is a form of regularization that encourages diverse expert utilization.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md"
+        section: "Dropout解决极化"
+        excerpt: "对softmax输出使用dropout,训练时每个专家被丢弃概率为10%"
+
+  - id: q-005
+    question: "How do companies like Google and YouTube implement MMoE in production, and what are the practical considerations?"
+    difficulty: hard
+    answer: |
+      Industry implementations:
+
+      Google YouTube: Multi-objective ranking for "what to watch next"
+      - Tasks grouped into: engagement (CTR, watch time) and satisfaction (likes, shares)
+
+      Google Play Store: App recommendations
+      - Multiple objectives: click-through rate, install rate, etc.
+
+      Pinterest: Ads engagement modeling with knowledge distillation
+
+      Practical considerations:
+      1. MMoE is NOT guaranteed to improve results - some companies found no benefit
+      2. Success depends on: implementation quality, business scenario fit
+      3. Number of experts (4-8) is a hyperparameter requiring tuning
+      4. Gate networks should be lightweight to maintain computational efficiency
+      5. Must monitor for polarization and apply dropout if needed
+    source_type: multiple
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md"
+        section: "参考文献和实践经验"
+      - type: web_resource
+        url: "https://medium.com/pinterest-engineering/multi-gate-mixture-of-experts-mmoe-model-architecture-and-knowledge-distillation-in-ads-08ec7f4aa857"
+        title: "Pinterest Engineering - MMoE in Ads"
+
+  # Score Fusion Questions (q-006 to q-010)
+  - id: q-006
+    question: "What are the main score fusion methods in recommendation ranking (simple weighted sum, CTR-weighted sum, TikTok formula)?"
+    difficulty: easy
+    answer: |
+      Three main score fusion methods:
+
+      1. Simple Weighted Sum:
+         Score = w1×P_click + w2×P_like + w3×P_share + ...
+         - Most basic, weights are hyperparameters
+
+      2. CTR-Weighted Sum:
+         Score = P_click × (w1×P_like + w2×P_share + ...)
+         - CTR acts as a multiplier, emphasizing click importance
+
+      3. TikTok Fusion Formula:
+         Score = Σ(P_task × V_task)
+         - P_task: predicted probability/value (e.g., watch time, CTR)
+         - V_task: business weight for that task
+         - More flexible, allows different weighting strategies
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序03预估分数融合_subtitles_finalsummary.md"
+        section: "分数融合方法概述"
+        excerpt: "简单的加权和、点击率乘以加权和,以及TikTok的融分公式"
+
+  - id: q-007
+    question: "How does TikTok's score fusion formula work and what metrics does it combine?"
+    difficulty: medium
+    answer: |
+      TikTok's fusion formula: Score = Σ(P_task × V_task)
+
+      Key metrics combined:
+      - P_time: Predicted watch time (40-50% algorithm weight)
+      - P_completion: Predicted completion rate
+      - P_click: Click-through rate
+      - P_like, P_comment, P_share: Engagement predictions
+
+      Business weights (V_task) are tuned via A/B testing to optimize:
+      - User engagement
+      - User retention
+      - Content diversity
+
+      In 2026, completion rate and watch time are heavily weighted - videos watched to completion signal exceptional quality.
+    source_type: multiple
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序03预估分数融合_subtitles_finalsummary.md"
+        section: "分数融合方法概述"
+      - type: web_resource
+        url: "https://buffer.com/resources/tiktok-algorithm/"
+        title: "Buffer - TikTok Algorithm Guide 2026"
+
+  - id: q-008
+    question: "What are the trade-offs between different score fusion strategies in ranking systems?"
+    difficulty: medium
+    answer: |
+      Trade-offs:
+
+      Simple Weighted Sum:
+      + Easy to implement and interpret
+      + Stable, predictable behavior
+      - Treats all metrics independently
+      - May not capture metric interactions
+
+      CTR-Weighted (Multiplicative):
+      + Emphasizes CTR as gating factor
+      + Items with 0 CTR get score 0
+      - Over-emphasizes clicks, may promote clickbait
+      - Sensitive to CTR estimation errors
+
+      Complex Formulas (TikTok-style):
+      + Can model complex metric interactions
+      + More flexibility for business optimization
+      - Harder to tune and debug
+      - More hyperparameters to manage
+      - May be less interpretable
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序03预估分数融合_subtitles_finalsummary.md"
+
+  - id: q-009
+    question: "How do companies like ByteDance/TikTok design their score fusion formulas for video recommendations?"
+    difficulty: hard
+    answer: |
+      ByteDance/TikTok approach:
+
+      1. Multi-Task Learning (MTL) model predicts multiple objectives:
+         - Watch time, completion rate, likes, comments, shares
+
+      2. Score fusion formula: Score = Σ(P_task × V_task)
+         - Each prediction weighted by business importance
+
+      3. Post-ranking adjustments:
+         - Diversity constraints (avoid showing similar content)
+         - Novelty boosting for new content
+         - Business rules and content policies
+
+      4. 2026 priorities:
+         - Watch time + completion = ~40-50% weight
+         - Content quality > posting frequency
+         - Authentic creators > AI-generated content
+
+      Key insight: Final ranking score is MTL output with additional diversity and business constraints.
+    source_type: web_research
+    source_references:
+      - type: web_resource
+        url: "https://buffer.com/resources/tiktok-algorithm/"
+        title: "Buffer - TikTok Algorithm 2026"
+
+  - id: q-010
+    question: "When should you use multiplicative vs additive score fusion in ranking?"
+    difficulty: medium
+    answer: |
+      Use Multiplicative (CTR × other scores) when:
+      - Click is a prerequisite for other engagement
+      - You want to completely filter items with very low CTR
+      - CTR quality is high and well-calibrated
+
+      Use Additive (weighted sum) when:
+      - Metrics are somewhat independent
+      - You want to balance multiple objectives without strict gating
+      - CTR prediction may be noisy
+
+      Use Hybrid approaches when:
+      - Different user segments have different priorities
+      - You need fine-grained control over ranking
+      - A/B testing shows neither pure approach works best
+
+      General guidance: Start with additive (simpler), move to multiplicative if CTR correlation with value is strong.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序03预估分数融合_subtitles_finalsummary.md"
+
+  # Watch Time Modeling Questions (q-011 to q-015)
+  - id: q-011
+    question: "Why is watch time the most important metric for video ranking, more important than CTR?"
+    difficulty: easy
+    answer: |
+      Watch time is more important than CTR because:
+
+      1. Better signal of user interest: Actually watching reflects genuine interest, clicking might be curiosity or clickbait
+
+      2. CTR promotes clickbait: Optimizing for CTR leads to sensational thumbnails/titles that don't deliver value
+
+      3. Watch time correlates with satisfaction: Users who watch longer are more likely to be satisfied
+
+      4. Platform value: Watch time directly relates to ad revenue and user retention
+
+      For video platforms:
+      - Watch time + completion rate = primary metrics
+      - CTR + interaction = secondary metrics
+
+      For text/image content (like Xiaohongshu notes), CTR and interaction remain primary.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序04视频播放建模_subtitles_finalsummary.md"
+        section: "课程引入与指标重要性"
+        excerpt: "播放时长和完播率是视频排序的最主要指标,优先级高于点击和交互"
+
+  - id: q-012
+    question: "How does the YouTube paper's exp(z) method for predicting watch time work mathematically?"
+    difficulty: hard
+    answer: |
+      YouTube's watch time prediction method:
+
+      1. Neural network outputs: z (real number, can be positive or negative)
+
+      2. Define target: y = t / (1 + t), where t is actual watch time
+         - When t increases, y increases (approaches 1)
+         - y is bounded between 0 and 1
+
+      3. Apply sigmoid: p = exp(z) / (1 + exp(z))
+
+      4. Train with cross-entropy: Loss = y×log(p) + (1-y)×log(1-p)
+
+      5. Key insight: When p = y:
+         exp(z)/(1+exp(z)) = t/(1+t)
+         Therefore: exp(z) = t
+
+      6. Inference: Use exp(z) directly as watch time prediction
+
+      Practical optimization: Can remove (1+t) denominator from loss, which adds sample weighting by watch time (longer videos get more weight).
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序04视频播放建模_subtitles_finalsummary.md"
+        section: "播放时长预估的数学变换"
+        excerpt: "数学推导证明: p = y时,exp(z) = t"
+
+  - id: q-013
+    question: "What is the difference between regression and binary classification approaches for completion rate modeling?"
+    difficulty: medium
+    answer: |
+      Regression approach:
+      - Target: y = actual_time / total_duration (continuous 0-1)
+      - Example: Watched 4 min of 10 min video → y = 0.4
+      - Loss: Cross-entropy or MSE
+      - Output: Predicted completion percentage
+
+      Binary Classification approach:
+      - Define threshold (e.g., 80% completion)
+      - Target: 1 if watched > 80%, else 0
+      - Example: 8+ minutes = positive, <8 minutes = negative
+      - Threshold is a hyperparameter (could be 20%, 50%, 80%)
+      - Output: Probability of completing to threshold
+
+      Key differences:
+      - Regression gives finer-grained predictions
+      - Classification is simpler, threshold must be chosen carefully
+      - Both require adjustment for video length (longer videos naturally have lower completion)
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序04视频播放建模_subtitles_finalsummary.md"
+        section: "完播率建模方法对比"
+
+  - id: q-014
+    question: "Why does the completion rate need adjustment based on video length, and how is this done?"
+    difficulty: medium
+    answer: |
+      Why adjustment is needed:
+      - Longer videos naturally have lower completion rates
+      - A 30-second video with 80% completion is easier than a 30-minute video with 80% completion
+      - Without adjustment, short videos would dominate rankings
+
+      How to adjust:
+      1. Apply function f(video_length) to normalize completion rate
+      2. Function f decreases as video length increases
+      3. Adjusted score: p_finish = completion_rate × f(video_length)
+
+      Implementation:
+      - Learn the adjustment function from data
+      - Or use heuristics (e.g., log transform of length)
+      - Goal: Make completion rates comparable across different video lengths
+
+      The adjusted p_finish is then used in the final score fusion formula.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序04视频播放建模_subtitles_finalsummary.md"
+        section: "完播率的调整策略"
+        excerpt: "视频越长,完播率越低,需要用函数f进行调整"
+
+  - id: q-015
+    question: "How does YouTube model watch time and what loss function do they use?"
+    difficulty: hard
+    answer: |
+      YouTube's approach (from their 2016 paper):
+
+      Architecture:
+      - Candidate generation (recall) + ranking (two-stage)
+      - Ranking model predicts expected watch time
+
+      Loss function:
+      - Weighted logistic regression
+      - Positive samples: weight = observed watch time
+      - Negative samples: weight = 1
+      - This makes the model learn odds that approximate expected watch time
+
+      Features:
+      - Watch history and search history → embeddings → average pooling
+      - Demographic features
+      - Video features
+
+      2026 evolution:
+      - Shift from raw watch time to "valued watch time"
+      - Factors in viewer satisfaction (post-watch behavior, feedback)
+      - Completion rate increasingly important for Shorts monetization
+    source_type: multiple
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序04视频播放建模_subtitles_finalsummary.md"
+      - type: web_resource
+        url: "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/"
+        title: "YouTube Deep Neural Networks Paper"
+
+  # Feature Engineering Questions (q-016 to q-021)
+  - id: q-016
+    question: "What are the five categories of features used in recommendation ranking models?"
+    difficulty: easy
+    answer: |
+      Five feature categories:
+
+      1. User Profile Features
+         - User ID embedding, demographics (age, gender)
+         - Account info (registration time, activity level)
+         - User interests (categories, keywords, brands)
+
+      2. Item Profile Features
+         - Item ID embedding, publish time
+         - Content features (title, category, brand)
+         - Quality scores (from CV/NLP models)
+
+      3. User Statistics
+         - Multi-time-window CTR (30d, 7d, 1d, 1h)
+         - CTR by content type and category
+
+      4. Item Statistics
+         - Exposure, click, like counts by time window
+         - Statistics bucketed by audience (gender, age)
+
+      5. Context/Scene Features
+         - Location (geohash, city)
+         - Time (current time, weekend/holiday)
+         - Device info (brand, model, OS)
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "特征类别总结"
+
+  - id: q-017
+    question: "Why is user ID embedding one of the most important features in ranking, even though the ID itself has no meaning?"
+    difficulty: medium
+    answer: |
+      User ID embedding importance:
+
+      1. Captures latent preferences: The neural network learns to encode user-specific patterns in the embedding
+
+      2. Personalization: Even without explicit features, the ID embedding captures:
+         - Historical behavior patterns
+         - Implicit preferences
+         - User-specific biases
+
+      3. Collaborative filtering effect: Similar users develop similar embeddings
+
+      4. Dimensionality: Typically 32 or 64 dimensions
+         - Rich enough to encode complex preferences
+         - Compact enough for efficient computation
+
+      5. End-to-end learning: Embeddings are learned jointly with other model parameters
+
+      The ID itself (e.g., "user_123456") has no inherent meaning, but through training, the model learns what this user likes.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "用户画像特征"
+        excerpt: "用户ID虽然本身无意义,但通过embedding学到的向量表示对推荐系统至关重要"
+
+  - id: q-018
+    question: "How are statistical features bucketed by time granularity (30d, 7d, 1d, 1h) and content type?"
+    difficulty: medium
+    answer: |
+      Time granularity bucketing:
+
+      | Window | Captures | Example |
+      |--------|----------|---------|
+      | 30 days | Medium-term interests | User's general preferences |
+      | 7 days | Short-term interests | Recent topic interests |
+      | 1 day | Very recent interests | Today's mood/context |
+      | 1 hour | Real-time interests | Current session behavior |
+
+      Content type bucketing:
+      - By format: Image vs. video CTR
+      - By category: Beauty, food, tech CTR separately
+
+      Audience bucketing (for items):
+      - By gender: Male vs. female CTR
+      - By age: Different age group CTRs
+      - By region: Geographic CTR differences
+
+      Why this matters: A user might have 80% video CTR but only 30% image CTR - this reveals format preference.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "用户统计特征的分桶"
+
+  - id: q-019
+    question: "What is the difference in database pressure between user profile vs item profile databases, and why?"
+    difficulty: medium
+    answer: |
+      Database pressure comparison:
+
+      | Database | Pressure | Reason |
+      |----------|----------|--------|
+      | User Profile | Low | Only 1 user per request |
+      | User Statistics | Low | Only 1 user per request |
+      | Item Profile | High | Hundreds of items per request |
+      | Item Statistics | High | Hundreds of items per request |
+
+      Explanation:
+      - Each request serves ONE user but ranks HUNDREDS of candidate items
+      - User data: 1 read per request
+      - Item data: 100-500 reads per request
+
+      Engineering implications:
+      1. User profile can be large (many features OK)
+      2. Item profile should be compact (avoid large vectors)
+      3. Consider caching strategies differently:
+         - User/Item profiles: Can cache locally (relatively static)
+         - Statistics: Cannot cache (real-time dynamic)
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "系统架构-特征获取"
+        excerpt: "物品画像数据库压力非常大,因为要同时读取几百篇笔记的特征"
+
+  - id: q-020
+    question: "How should continuous features like exposure count be processed (log transform, bucketing, smoothing)?"
+    difficulty: medium
+    answer: |
+      Continuous feature processing methods:
+
+      1. Log Transform: log(1+x)
+         - Use for: Long-tail distributions (exposure, clicks)
+         - Why: Most items have few hundred views, some have millions
+         - Effect: Compresses range, handles outliers
+
+      2. Bucketing:
+         - Use for: Features like age, word count
+         - Example: Age → 10 age groups
+         - Then apply one-hot or embedding
+
+      3. Ratio + Smoothing:
+         - Convert counts to rates (CTR = clicks/exposures)
+         - Apply smoothing to reduce noise
+         - Example: (clicks + α) / (exposures + β)
+
+      4. Multiple representations:
+         - Use BOTH log(1+exposures) AND smoothed CTR
+         - Provides different views of same data
+
+      Key insight: Raw counts with large variance cause training instability (extreme gradients) and poor inference.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "连续特征处理-对数变换"
+        excerpt: "做log(1+x)变换,这样会解决异常值的问题"
+
+  - id: q-021
+    question: "What is feature coverage rate and why is it important in production ranking systems?"
+    difficulty: medium
+    answer: |
+      Feature coverage rate: Percentage of samples where the feature has a valid value (not missing)
+
+      Why features are missing:
+      - User didn't provide info (e.g., age, location)
+      - Privacy settings block collection
+      - New items have no statistics yet
+      - Technical issues in data pipeline
+
+      Why coverage matters:
+      1. Low coverage = model can't use the feature effectively
+      2. Important features with low coverage = major improvement opportunity
+      3. Missing values require default handling (adds complexity)
+
+      Best practices:
+      1. Analyze coverage for all features
+      2. Prioritize improving coverage for important features
+      3. Design good default values for missing features
+      4. Consider whether low-coverage features are worth including
+
+      Example: If age is very predictive but only 30% of users provide it, improving collection could significantly boost model performance.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序05排序模型的特征_subtitles_finalsummary.md"
+        section: "特征覆盖率"
+
+  # Coarse Ranking Questions (q-022 to q-026)
+  - id: q-022
+    question: "What is the difference between coarse ranking (粗排) and fine ranking (精排) in recommendation systems?"
+    difficulty: easy
+    answer: |
+      Coarse Ranking (粗排):
+      - Input: Thousands of candidates from recall
+      - Purpose: Initial filtering
+      - Model: Small/medium, fast inference
+      - Accuracy: Lower (acceptable trade-off)
+      - Constraint: Must be very fast
+
+      Fine Ranking (精排):
+      - Input: Hundreds of candidates from coarse ranking
+      - Purpose: Final ranking decision
+      - Model: Large, complex, accurate
+      - Accuracy: Must be high
+      - Constraint: Accuracy > speed
+
+      Pipeline: Recall (millions→thousands) → Coarse Rank (thousands→hundreds) → Fine Rank (hundreds→tens) → Display
+
+      Key insight: Coarse ranking trades accuracy for speed to handle the scale between recall and fine ranking.
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序06粗排模型_subtitles_finalsummary.md"
+        section: "粗排与精排的区别"
+
+  - id: q-023
+    question: "What is the difference between early fusion and late fusion in ranking models?"
+    difficulty: medium
+    answer: |
+      Early Fusion (前期融合):
+      - All features concatenated immediately
+      - Single neural network processes everything
+      - Example: Fine ranking models
+      - Pro: Higher accuracy (full feature interaction)
+      - Con: N items require N full model inferences
+
+      Late Fusion (后期融合):
+      - User and item features processed separately
+      - Combined only at the end (e.g., dot product)
+      - Example: Two-tower recall models
+      - Pro: User tower: 1 inference; Item tower: pre-computed
+      - Con: Lower accuracy (limited feature interaction)
+
+      Three-tower model: Hybrid approach
+      - User tower + Item tower (can cache) + Cross tower (must compute)
+      - Balance between accuracy and efficiency
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序06粗排模型_subtitles_finalsummary.md"
+        section: "前期融合vs后期融合"
+
+  - id: q-024
+    question: "How does the three-tower model architecture work for coarse ranking?"
+    difficulty: hard
+    answer: |
+      Three-Tower Architecture:
+
+      Tower 1 - User Tower:
+      - Input: User features + context features
+      - Can be large (only 1 inference per request)
+
+      Tower 2 - Item Tower:
+      - Input: Item features only
+      - Can be large (outputs cached in Redis, 99% hit rate)
+
+      Tower 3 - Cross Tower:
+      - Input: Statistics + user-item cross features
+      - Must be small (N inferences, no caching possible)
+      - Typically: 1 layer, narrow width
+
+      Upper Network:
+      - Input: Concatenation of three tower outputs
+      - Multiple heads for multi-task learning
+      - Must be optimized (N inferences required)
+
+      Training: Standard end-to-end training, same as fine ranking
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序06粗排模型_subtitles_finalsummary.md"
+        section: "三塔模型的架构"
+
+  - id: q-025
+    question: "Why can the user tower be large but the cross tower must be small in the three-tower model?"
+    difficulty: medium
+    answer: |
+      User Tower (CAN be large):
+      - Only 1 inference per request (same user for all items)
+      - Even if slow, doesn't scale with number of items
+      - Total impact on latency is fixed
+
+      Item Tower (CAN be large):
+      - Outputs are cached in Redis
+      - 99% cache hit rate in practice
+      - Only new items (1% = ~dozens) need inference
+
+      Cross Tower (MUST be small):
+      - Input includes dynamic statistics (changes in real-time)
+      - Cannot cache because inputs change constantly
+      - Must do N full inferences (N = thousands)
+      - Speed is critical: N × latency must be acceptable
+      - Typically: 1 layer, narrow width
+
+      Upper Network (optimized):
+      - Also requires N inferences
+      - Main computational bottleneck
+      - Careful optimization needed
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序06粗排模型_subtitles_finalsummary.md"
+        section: "交叉塔的设计约束"
+        excerpt: "交叉塔必须足够小、计算够快,通常只有一层且宽度比较小"
+
+  - id: q-026
+    question: "How does Redis caching of item tower outputs reduce online inference cost?"
+    difficulty: medium
+    answer: |
+      Redis caching strategy:
+
+      1. Offline: Periodically compute item tower outputs for all items
+      2. Store: Cache vectors in Redis server
+      3. Online: For each request:
+         - Check Redis for item vectors
+         - Cache hit (99%): Use cached vector directly
+         - Cache miss (1%): Compute on-the-fly
+
+      Why 99% hit rate:
+      - Item features are relatively static (don't change often)
+      - Only new items don't have cached vectors
+      - New items are small fraction of candidates
+
+      Cost reduction calculation:
+      - Without caching: N item tower inferences
+      - With caching: ~0.01 × N inferences (only new items)
+      - For N=1000: 1000 → ~10 inferences
+
+      Refresh frequency: Periodic background job (e.g., hourly/daily)
+
+      Key constraint: Cannot cache cross tower (statistics change in real-time)
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "shusenwang__排序06粗排模型_subtitles_finalsummary.md"
+        section: "物品塔的缓存策略"
+        excerpt: "缓存命中率非常高达99%,绝大部分物品都会命中缓存"
+
+  # Learning to Rank & Models Questions (q-027 to q-030)
+  - id: q-027
+    question: "What are the three Learning to Rank paradigms (pointwise, pairwise, listwise) and their trade-offs?"
+    difficulty: medium
+    answer: |
+      Three LTR paradigms:
+
+      1. Pointwise:
+         - Predict absolute relevance for each item
+         - Models: Logistic Regression, Neural Networks
+         - Pro: Simple, computationally efficient
+         - Con: Ignores item interactions, ranking is secondary
+
+      2. Pairwise:
+         - Compare pairs of items, predict which ranks higher
+         - Models: RankNet, LambdaRank
+         - Pro: Better aligned with ranking (relative ordering)
+         - Con: O(n²) pairs, doesn't directly optimize list metrics
+
+      3. Listwise:
+         - Optimize entire ranked list directly
+         - Models: ListNet, LambdaMART
+         - Pro: Directly optimizes ranking metrics (NDCG, MAP)
+         - Con: Computationally expensive, complex loss functions
+
+      Industry practice:
+      - Pointwise for efficiency (first stage)
+      - Pairwise/Listwise for final ranking (accuracy critical)
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "ranking-fundamentals-overview.md"
+        section: "Core Concepts"
+
+  - id: q-028
+    question: "How do Wide & Deep and DeepFM models combine different types of feature interactions?"
+    difficulty: hard
+    answer: |
+      Wide & Deep (Google, 2016):
+      - Wide: Logistic Regression for memorization
+        - Cross-product features (manual engineering)
+        - Memorizes specific patterns
+      - Deep: Neural Network for generalization
+        - Dense embeddings
+        - Learns new patterns
+      - Limitation: Requires manual feature crosses for wide part
+
+      DeepFM (Huawei, 2017):
+      - FM component: Automatic pairwise feature interactions
+        - Replaces manual crosses with factorization
+        - v_i · v_j for all feature pairs
+      - Deep component: Same as Wide & Deep
+      - Key advantage: No manual feature engineering
+
+      Performance:
+      - DeepFM outperforms Wide & Deep by 0.42% LogLoss
+      - 10%+ CTR improvement in production A/B tests
+
+      Evolution: DCN, AutoInt use attention for automatic higher-order crosses
+    source_type: multiple
+    source_references:
+      - type: user_document
+        file: "ranking-fundamentals-overview.md"
+      - type: web_resource
+        url: "https://www.shaped.ai/blog/mastering-feature-interactions-a-deep-dive-into-dlrm-style-ranking-models-wide-deep-deepfm-etc"
+        title: "Shaped Blog - DLRM-Style Models"
+
+  - id: q-029
+    question: "What evaluation metrics are used for ranking (NDCG, MRR, MAP) and what do they measure?"
+    difficulty: medium
+    answer: |
+      Key ranking metrics:
+
+      1. NDCG (Normalized Discounted Cumulative Gain):
+         - Measures ranking quality with position weighting
+         - DCG = Σ relevance_i / log2(i+1)
+         - NDCG = DCG / Ideal_DCG
+         - Best for: Graded relevance (not binary)
+
+      2. MRR (Mean Reciprocal Rank):
+         - Focuses on position of FIRST relevant item
+         - MRR = mean(1/rank_first_relevant)
+         - Best for: "I'm feeling lucky" scenarios
+         - Limitation: Ignores other relevant items
+
+      3. MAP (Mean Average Precision):
+         - Average precision across recall levels
+         - MAP = mean(AP) over all queries
+         - Best for: General recommendation evaluation
+         - Represents area under Precision-Recall curve
+
+      When to use:
+      - MRR: When first result matters most
+      - MAP: General recommendation quality
+      - NDCG: When you have relevance grades (1-5 ratings)
+    source_type: multiple
+    source_references:
+      - type: user_document
+        file: "ranking-fundamentals-overview.md"
+      - type: web_resource
+        url: "https://www.shaped.ai/blog/evaluating-recommendation-systems-map-mmr-ndcg"
+        title: "Shaped Blog - Evaluation Metrics"
+
+  - id: q-030
+    question: "What re-ranking considerations (freshness, diversity, fairness, business rules) are applied after ranking?"
+    difficulty: easy
+    answer: |
+      Re-ranking considerations:
+
+      1. Freshness:
+         - Boost newer content
+         - Prevent stale content from dominating
+         - Important for time-sensitive topics
+
+      2. Diversity:
+         - Prevent monotonous recommendations
+         - Mix different categories, authors, formats
+         - Methods: MMR (Maximal Marginal Relevance), DPP
+
+      3. Fairness:
+         - Mitigate algorithmic bias
+         - Balance exposure across creators
+         - Prevent rich-get-richer effects
+
+      4. Business Rules:
+         - Filter inappropriate content
+         - Apply content policies
+         - Contractual constraints (sponsored content)
+         - Frequency capping
+
+      Implementation:
+      - Usually post-processing after model scoring
+      - May involve constraint optimization
+      - Trade-off: Diversity/fairness vs. relevance
+    source_type: source_document
+    source_references:
+      - type: user_document
+        file: "ranking-fundamentals-overview.md"
+        section: "Re-Ranking Considerations"

@@ -1,0 +1,14 @@
+session_name: "2026-01-25_15-30-00"
+topic: "system-design/recommendation-system/rank"
+created: "2026-01-25T15:30:00Z"
+completed: "2026-01-25T15:45:00Z"
+status: complete
+config_snapshot:
+  questions_per_document: 5
+  web_research_enabled: true
+stats:
+  documents_scanned: 6
+  questions_generated: 30
+  questions_answered: 30
+  from_source: 22
+  from_web: 8

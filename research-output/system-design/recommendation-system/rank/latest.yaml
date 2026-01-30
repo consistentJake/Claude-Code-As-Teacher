@@ -1,0 +1,9 @@
+# Points to the most recent completed session
+latest_session: "2026-01-25_15-30-00"
+updated: "2026-01-25T15:45:00Z"
+all_sessions:
+  - name: "2026-01-25_15-30-00"
+    status: complete
+    questions: 30
+    created: "2026-01-25T15:30:00Z"
+    completed: "2026-01-25T15:45:00Z"

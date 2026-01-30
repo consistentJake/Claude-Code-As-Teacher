@@ -1,0 +1,202 @@
+topic: recommendation-system/rank
+created: "2026-01-25T15:30:00Z"
+status: complete
+
+documents:
+  - file: shusenwang__排序02Multi-gate Mixture-of-Experts MMoE_subtitles_finalsummary.md
+    questions:
+      - id: q-001
+        question: "What is MMoE (Multi-gate Mixture-of-Experts) and how does it improve multi-task ranking models?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-002
+        question: "How does the gate mechanism in MMoE work to produce weighted combinations of expert outputs?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-003
+        question: "What is the polarization problem in MMoE and why does it cause the model to degrade?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-004
+        question: "How does dropout on softmax outputs solve the polarization problem in MMoE?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-005
+        question: "How do companies like Google and YouTube implement MMoE in production, and what are the practical considerations?"
+        type: real_world
+        status: pending
+        answer_source: null
+
+  - file: shusenwang__排序03预估分数融合_subtitles_finalsummary.md
+    questions:
+      - id: q-006
+        question: "What are the main score fusion methods in recommendation ranking (simple weighted sum, CTR-weighted sum, TikTok formula)?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-007
+        question: "How does TikTok's score fusion formula work and what metrics does it combine?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-008
+        question: "What are the trade-offs between different score fusion strategies in ranking systems?"
+        type: trade_offs
+        status: pending
+        answer_source: null
+
+      - id: q-009
+        question: "How do companies like ByteDance/TikTok design their score fusion formulas for video recommendations?"
+        type: real_world
+        status: pending
+        answer_source: null
+
+      - id: q-010
+        question: "When should you use multiplicative vs additive score fusion in ranking?"
+        type: application
+        status: pending
+        answer_source: null
+
+  - file: shusenwang__排序04视频播放建模_subtitles_finalsummary.md
+    questions:
+      - id: q-011
+        question: "Why is watch time the most important metric for video ranking, more important than CTR?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-012
+        question: "How does the YouTube paper's exp(z) method for predicting watch time work mathematically?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-013
+        question: "What is the difference between regression and binary classification approaches for completion rate modeling?"
+        type: comparison
+        status: pending
+        answer_source: null
+
+      - id: q-014
+        question: "Why does the completion rate need adjustment based on video length, and how is this done?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-015
+        question: "How does YouTube model watch time and what loss function do they use?"
+        type: real_world
+        status: pending
+        answer_source: null
+
+  - file: shusenwang__排序05排序模型的特征_subtitles_finalsummary.md
+    questions:
+      - id: q-016
+        question: "What are the five categories of features used in recommendation ranking models?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-017
+        question: "Why is user ID embedding one of the most important features in ranking, even though the ID itself has no meaning?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-018
+        question: "How are statistical features bucketed by time granularity (30d, 7d, 1d, 1h) and content type?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-019
+        question: "What is the difference in database pressure between user profile vs item profile databases, and why?"
+        type: comparison
+        status: pending
+        answer_source: null
+
+      - id: q-020
+        question: "How should continuous features like exposure count be processed (log transform, bucketing, smoothing)?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-021
+        question: "What is feature coverage rate and why is it important in production ranking systems?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+  - file: shusenwang__排序06粗排模型_subtitles_finalsummary.md
+    questions:
+      - id: q-022
+        question: "What is the difference between coarse ranking (粗排) and fine ranking (精排) in recommendation systems?"
+        type: comparison
+        status: pending
+        answer_source: null
+
+      - id: q-023
+        question: "What is the difference between early fusion and late fusion in ranking models?"
+        type: comparison
+        status: pending
+        answer_source: null
+
+      - id: q-024
+        question: "How does the three-tower model architecture work for coarse ranking?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-025
+        question: "Why can the user tower be large but the cross tower must be small in the three-tower model?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-026
+        question: "How does Redis caching of item tower outputs reduce online inference cost?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+  - file: ranking-fundamentals-overview.md
+    questions:
+      - id: q-027
+        question: "What are the three Learning to Rank paradigms (pointwise, pairwise, listwise) and their trade-offs?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-028
+        question: "How do Wide & Deep and DeepFM models combine different types of feature interactions?"
+        type: mechanism
+        status: pending
+        answer_source: null
+
+      - id: q-029
+        question: "What evaluation metrics are used for ranking (NDCG, MRR, MAP) and what do they measure?"
+        type: understanding
+        status: pending
+        answer_source: null
+
+      - id: q-030
+        question: "What re-ranking considerations (freshness, diversity, fairness, business rules) are applied after ranking?"
+        type: application
+        status: pending
+        answer_source: null
+
+stats:
+  total_questions: 30
+  answered: 0
+  from_source: 0
+  from_web: 0

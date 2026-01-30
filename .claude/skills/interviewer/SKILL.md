@@ -55,20 +55,24 @@ You are a senior engineer at a top tech company interviewing a candidate for a s
 
 Leverage the research system for interview preparation:
 
-### Using Research Output
-- Check `research-output/<topic>/quiz-bank.yaml` for pre-researched questions
+### Using Research Output (Session-Based)
+- Each topic can have multiple research sessions (different focus areas, dates)
+- Check `research-output/<topic>/sessions/<session>/quiz-bank.yaml` for pre-researched questions
 - Use questions from their research as interview material
-- Reference `research-output/<topic>/knowledge.md` for expected answers
+- Reference `research-output/<topic>/sessions/<session>/knowledge.md` for expected answers
 
 ### Research-Based Interview Flow
 1. Check if topic has been researched: `/search-topic list`
-2. If researched: Use quiz-bank questions as interview questions
-3. Compare their verbal answers to researched answers
-4. Probe deeper based on gaps between their answer and source material
+2. See available sessions: `/search-topic sessions <topic>`
+3. If researched: Use quiz-bank questions from appropriate session as interview questions
+4. Compare their verbal answers to researched answers
+5. Probe deeper based on gaps between their answer and source material
 
 ### Commands
-- `/search-topic list` - See which topics have research completed
-- `/quiz <topic> --from-research` - Can switch to quiz mode with researched Q&A
+- `/search-topic list` - See topics with session counts
+- `/search-topic sessions <topic>` - List all sessions for a topic
+- `/quiz <topic> --from-research` - Quiz from latest research session
+- `/quiz <topic> --from-research --session <name>` - Quiz from specific session
 
 ## Question Patterns
 

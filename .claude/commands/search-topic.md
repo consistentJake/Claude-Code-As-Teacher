@@ -23,16 +23,21 @@ Settings include:
 /search-topic <topic>                          # Web search single topic (original)
 /search-topic list                             # List available topics in knowledge/
 /search-topic research <folder> [options]      # Process folder with question-driven research
-/search-topic research @recsys                 # Use alias
+/search-topic research @recsys                 # Use alias (creates new session)
+/search-topic research @recsys --name "focus-itemcf"   # Named session
 /search-topic research @recsys --questions-only    # Generate questions, don't research yet
-/search-topic research @recsys --resume            # Resume interrupted research
+/search-topic research @recsys --resume            # Resume latest interrupted session
+/search-topic research @recsys --resume <session>  # Resume specific session
+/search-topic sessions @recsys                 # List all sessions for a topic
 ```
 
 Examples:
 - `/search-topic CAP theorem` - Web search for CAP theorem info
 - `/search-topic list` - Show all topics with document counts
-- `/search-topic research system-design/recommendation-system` - Full research pipeline
+- `/search-topic research system-design/recommendation-system` - Full research pipeline (new session)
+- `/search-topic research @recsys --name "deep-dive-v2"` - Named session
 - `/search-topic research @recsys --questions-only` - Generate questions only
+- `/search-topic sessions @recsys` - List all research sessions for topic
 
 ---
 
@@ -118,12 +123,12 @@ When argument is `list`:
 ```markdown
 ## Available Topics for Research
 
-| Topic | Documents | Research Status |
-|-------|-----------|-----------------|
-| system-design/recommendation-system | 41 files | Not researched |
-| system-design/caching | 5 files | Complete (120 questions) |
-| algorithms | 1 file | Not researched |
-| behavioral | 1 file | Not researched |
+| Topic | Documents | Sessions | Latest Session |
+|-------|-----------|----------|----------------|
+| system-design/recommendation-system | 41 files | 3 | 2026-01-25_14-00-00 (205 Q) |
+| system-design/caching | 5 files | 1 | 2026-01-24_09-00-00 (45 Q) |
+| algorithms | 1 file | 0 | - |
+| behavioral | 1 file | 0 | - |
 
 ### Quick Aliases
 - `@recsys` → system-design/recommendation-system
@@ -132,8 +137,40 @@ When argument is `list`:
 ### Usage
 ```
 /search-topic <topic>              # Web search single topic
-/search-topic research <folder>    # Start research on folder
+/search-topic research <folder>    # Start NEW research session
+/search-topic sessions <folder>    # List all sessions for topic
 /search-topic research @alias      # Use alias
+```
+```
+
+---
+
+## Workflow: List Sessions (`/search-topic sessions <topic>`)
+
+When argument is `sessions <topic>`:
+
+1. **Resolve alias**: If topic starts with `@`, expand
+2. **Read latest.yaml**: Load session list from `research-output/<topic>/latest.yaml`
+3. **Display session details**
+
+### Sessions Output Format
+
+```markdown
+## Research Sessions: system-design/recommendation-system
+
+| Session | Status | Questions | Created | Completed |
+|---------|--------|-----------|---------|-----------|
+| **2026-01-25_14-00-00** (latest) | complete | 205 | Jan 25, 14:00 | Jan 25, 15:30 |
+| 2026-01-25_10-30-00 | complete | 45 | Jan 25, 10:30 | Jan 25, 11:00 |
+| focus-itemcf | in_progress | 30/50 | Jan 25, 15:00 | - |
+
+### Actions
+```
+/search-topic research @recsys                    # Start new session
+/search-topic research @recsys --resume           # Resume latest incomplete
+/search-topic research @recsys --resume focus-itemcf  # Resume specific session
+/quiz @recsys --from-research                     # Quiz from latest session
+/quiz @recsys --from-research --session focus-itemcf  # Quiz from specific session
 ```
 ```
 
@@ -145,44 +182,100 @@ When argument is `list`:
 
 ### Research Output Structure
 
+Each research run creates a **new session** with a timestamp or custom name. This prevents overwrites and allows multiple research approaches on the same topic.
+
 ```
 research-output/
 ├── <topic>/
+│   ├── latest.yaml                    # Points to most recent session
 │   │
-│   │  ═══════════════════════════════════════
-│   │  INTERMEDIATE RESULTS (Resources + Plan)
-│   │  ═══════════════════════════════════════
-│   │
-│   ├── topics.yaml               # Document index
-│   ├── research-plan.yaml        # Questions to research + status
-│   ├── resources/                # Raw resources gathered
-│   │   ├── web/                  # Web search results (cached)
-│   │   │   ├── amazon-itemcf.md
-│   │   │   └── index.yaml        # URL → file mapping with fetch date
-│   │   └── source-extracts/      # Excerpts from user's documents
-│   │       └── <doc>-extracts.yaml
-│   │
-│   │  ═══════════════════════════════════════
-│   │  FINAL RESULTS (Consolidated Knowledge)
-│   │  ═══════════════════════════════════════
-│   │
-│   ├── knowledge.md              # Consolidated knowledge document
-│   └── quiz-bank.yaml            # Quiz Q&A with full source tracking
+│   └── sessions/
+│       ├── 2026-01-25_10-30-00/       # Auto-named session (timestamp)
+│       │   │
+│       │   │  ═══════════════════════════════════════
+│       │   │  INTERMEDIATE RESULTS (Resources + Plan)
+│       │   │  ═══════════════════════════════════════
+│       │   │
+│       │   ├── session.yaml           # Session metadata
+│       │   ├── topics.yaml            # Document index
+│       │   ├── research-plan.yaml     # Questions to research + status
+│       │   ├── resources/             # Raw resources gathered
+│       │   │   ├── web/               # Web search results (cached)
+│       │   │   │   ├── amazon-itemcf.md
+│       │   │   │   └── index.yaml     # URL → file mapping with fetch date
+│       │   │   └── source-extracts/   # Excerpts from user's documents
+│       │   │       └── <doc>-extracts.yaml
+│       │   │
+│       │   │  ═══════════════════════════════════════
+│       │   │  FINAL RESULTS (Consolidated Knowledge)
+│       │   │  ═══════════════════════════════════════
+│       │   │
+│       │   ├── knowledge.md           # Consolidated knowledge document
+│       │   └── quiz-bank.yaml         # Quiz Q&A with full source tracking
+│       │
+│       ├── 2026-01-25_14-00-00/       # Another session (same day)
+│       │   └── ...
+│       │
+│       └── focus-itemcf/              # Custom-named session (--name flag)
+│           └── ...
 ```
 
-### Phase 1: Discovery
+**latest.yaml format:**
+```yaml
+# Points to the most recent completed session
+latest_session: "2026-01-25_14-00-00"
+updated: "2026-01-25T14:30:00Z"
+all_sessions:
+  - name: "2026-01-25_10-30-00"
+    status: complete
+    questions: 205
+    created: "2026-01-25T10:30:00Z"
+  - name: "2026-01-25_14-00-00"
+    status: complete
+    questions: 45
+    created: "2026-01-25T14:00:00Z"
+  - name: "focus-itemcf"
+    status: in_progress
+    questions: 30
+    created: "2026-01-25T15:00:00Z"
+```
+
+**session.yaml format:**
+```yaml
+session_name: "2026-01-25_10-30-00"
+topic: "system-design/recommendation-system"
+created: "2026-01-25T10:30:00Z"
+completed: "2026-01-25T11:45:00Z"  # null if in_progress
+status: complete  # pending | in_progress | complete
+config_snapshot:
+  questions_per_document: 5
+  web_research_enabled: true
+stats:
+  documents_scanned: 41
+  questions_generated: 205
+  questions_answered: 205
+  from_source: 150
+  from_web: 55
+```
+
+### Phase 1: Discovery & Session Creation
 
 1. **Read config**: Load `config/research-config.yaml`
 2. **Resolve alias**: If topic starts with `@`, expand using config aliases
-3. **Scan folder**: Glob `knowledge/<folder>/**/*.md`
-4. **Count and validate**: Ensure files exist
-5. **Create output directory**: `research-output/<folder>/`
+3. **Create session**:
+   - Generate session name (timestamp or from `--name` flag)
+   - Create directory: `research-output/<topic>/sessions/<session-name>/`
+   - Create `session.yaml` with metadata
+4. **Scan folder**: Glob `knowledge/<folder>/**/*.md`
+5. **Count and validate**: Ensure files exist
 6. **Generate topics.yaml**: Document index
+7. **Update latest.yaml**: Add session to list, set as latest if first or complete
 
 **topics.yaml format:**
 ```yaml
 topic: recommendation-system
 path: knowledge/system-design/recommendation-system
+session: "2026-01-25_10-30-00"
 scanned: "2026-01-25T10:00:00Z"
 documents:
   - file: itemcf-notes.md
@@ -428,29 +521,49 @@ Show usage help with examples.
 ### If argument is `list`:
 1. Glob `knowledge/**/*.md` to find all materials
 2. Group by folder structure
-3. Check `research-output/*/quiz-bank.yaml` for research status
+3. Check `research-output/<topic>/latest.yaml` for research status and session count
 4. Load aliases from config
-5. Display formatted list
+5. Display formatted list with session counts
+
+### If argument starts with `sessions`:
+1. Parse topic from remaining args
+2. Resolve alias if topic starts with `@`
+3. Read `research-output/<topic>/latest.yaml`
+4. If no sessions exist, show message and suggest starting research
+5. Display all sessions with status, question counts, and dates
 
 ### If argument starts with `research`:
-1. Parse remaining args for folder and options
-2. Check for `--questions-only` or `--resume` flags
-3. Load `config/research-config.yaml`
-4. Resolve alias if topic starts with `@`
-5. Validate folder exists and has `.md` files
-6. Create output directory structure
-7. **If --questions-only**:
-   - Run Phase 1 (Discovery) and Phase 2 (Question Generation)
-   - Stop and show summary
-8. **If --resume**:
-   - Load existing `research-plan.yaml`
+1. Parse remaining args for folder and options (`--name`, `--questions-only`, `--resume`)
+2. Load `config/research-config.yaml`
+3. Resolve alias if topic starts with `@`
+4. Validate folder exists and has `.md` files
+
+5. **If --resume**:
+   - If session name provided: load that session's `research-plan.yaml`
+   - Otherwise: find latest incomplete session from `latest.yaml`
+   - If no incomplete session, error with message
    - Skip to first unanswered question
    - Continue Phase 3
-9. **Otherwise (full research)**:
+
+6. **Otherwise (new session)**:
+   - Generate session name (timestamp or from `--name` flag)
+   - Create session directory: `research-output/<topic>/sessions/<session-name>/`
+   - Create `session.yaml` with metadata
+   - Update `latest.yaml` to track new session
+
+7. **If --questions-only**:
+   - Run Phase 1 (Discovery & Session Creation) and Phase 2 (Question Generation)
+   - Mark session status as `questions_only`
+   - Stop and show summary
+
+8. **Full research**:
    - Run all phases: Discovery → Question Generation → Research → Quiz Creation
    - Show progress during research phase
-   - Save all intermediate and final results
-10. Display summary when complete
+   - Save all intermediate and final results to session folder
+   - Update `session.yaml` with completion stats
+   - Update `latest.yaml` to mark as latest complete session
+
+9. Display summary with session path when complete
 
 ### Otherwise (single topic search):
 1. Take the topic from `$ARGUMENTS`

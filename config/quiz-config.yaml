@@ -36,6 +36,17 @@ research_quiz:
   # Where to look for quiz-bank.yaml files
   research_output_dir: "research-output"
 
+  # Session selection
+  session:
+    # Default behavior when no --session flag: "latest" or specific session name
+    default: "latest"
+
+    # Only use complete sessions (status: complete)
+    require_complete: true
+
+    # Show session info in quiz header
+    show_session_info: true
+
   # Show source citations after each answer
   show_citations: true
 
