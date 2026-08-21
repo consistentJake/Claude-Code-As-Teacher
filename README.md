@@ -1,3 +1,5 @@
+
+
 # CCTeacher
 
 AI-powered senior software engineer interview preparation using guided learning.
@@ -138,6 +140,7 @@ CCTeacher/
 │   ├── ml/
 │   │   └── llm-from-scratch/        # Add LLM materials here
 │   ├── behavioral/
+│   ├── projects/                    # Project docs, architecture, decisions
 │   └── books/                       # Reference books
 ├── config/
 │   └── quiz-config.yaml             # Quiz settings
